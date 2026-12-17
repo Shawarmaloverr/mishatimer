@@ -48,7 +48,7 @@ button:active{transform:scale(.94)}
 <h1>Hi Misha 🌷</h1>
 <div class="row" id="skins" aria-label="Theme"></div>
 <p id="count"></p>
-<div class="box" id="gift"><h2>Happy birthday! 🎂</h2><p>This little planner is yours. Plan your days, sip your water, and be kind to yourself. From Anand 💌</p><button id="open">Thank you 🥹</button></div>
+<div class="box" id="gift"><h2>Happy birthday! 🎂</h2><p>This little planner is yours Yop Yop Girl. Plan your days, Drink tea or  water, and be kind to yourself. From Anand </p><button id="open">Thank you Anand Outt!</button></div>
 
 <div class="row" style="margin-top:16px"><button id="prev" aria-label="Previous day">‹</button><h2 id="day" style="flex:1;text-align:center"></h2><button id="next" aria-label="Next day">›</button></div>
 <ul id="list"></ul>
@@ -137,13 +137,13 @@ function tick(){
  if(t.end&&Date.now()>=t.end){
   const focus=t.mode==='focus';
   if(focus){const k='study-'+iso(new Date());save(k,{kind:'study',n:studied()+(t.len||mins('focus'))})}
-  chime();navigator.vibrate?.(300);notify(focus?'Focus done! Break time 🍪':'Break over, back to it 📖');
+  chime();navigator.vibrate?.(300);notify(focus?'Focus done! Break time 🍪':'Break over, back to it Yop Yop Girl📖');
   const mode=focus?'break':'focus';
   save('timer',{kind:'timer',mode,end:0,left:mins(mode)*60,len:mins(mode),over:true});t=timer();
  }
  const s=t.end?Math.ceil((t.end-Date.now())/1000):t.left,focus=t.mode==='focus';
  $('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
- $('pet').textContent=t.over?'🥳':!t.end?'🐰':focus?'🐰📖':'🐰🍪';
+ $('pet').textContent=t.over?'🥳':!t.end?'🦭':focus?'🦭📖':'🦭🍪';
  $('tmsg').textContent=(t.over?(focus?'Break over, ready again? ':'Yay, you did it! Time for a break. '):focus?'Focus time. ':'Snack and stretch. ')+studied()+' min studied today';
  $('start').textContent=t.end?'Pause':'Start';
  $('swap').textContent=focus?'Go to break':'Go to focus';
