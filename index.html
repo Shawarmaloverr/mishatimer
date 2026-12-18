@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c2387a">
+<title>Misha’s little day</title>
+<meta name="claude:search" content="A cute daily planner with a timeline to-do list and water break reminders, made for Misha. Add tasks with times, repeat them daily, tick them off and fill water glasses.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);--bg:#f3eefc;--card:#fff;--ink:#3b2250;--soft:#7d6b90;--pop:#c2387a;--water:#9fe3d8;--sun:#ffe28a;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#201530;--card:#2e2042;--ink:#f6ecff;--soft:#bba9cf;--pop:#ff85b8;--water:#2f8f85;--sun:#7a6320;--on:#2b0f20}}
+:root[data-theme=dark]{--bg:#201530;--card:#2e2042;--ink:#f6ecff;--soft:#bba9cf;--pop:#ff85b8;--water:#2f8f85;--sun:#7a6320;--on:#2b0f20}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Nunito,system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:20px 16px 40px}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;margin:0}h1{font-size:2rem}h2{font-size:1.2rem}
+p{margin:4px 0;color:var(--soft)}
+button,input{font:inherit;color:inherit;border:0;border-radius:14px;padding:10px 12px;background:var(--card);min-width:0}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--pop)}
+.go{background:var(--pop);color:var(--on);font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+.box{background:var(--card);border-radius:24px;padding:16px;margin-top:16px}
+.box input,.box button:not(.go){background:var(--bg)}
+#glasses{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0}
+#glasses button{height:46px;padding:0;border:2px solid var(--water);border-radius:6px 6px 14px 14px;background:transparent}
+#glasses button.full{background:var(--water)}
+#list{list-style:none;padding:0;margin:12px 0}
+#list li{display:grid;grid-template-columns:3.6rem 1fr auto auto;gap:8px;align-items:center;position:relative;padding:6px 0}
+#list li::before{content:"";position:absolute;left:4rem;top:0;bottom:0;border-left:3px dotted var(--pop);opacity:.35}
+time{font-weight:700;font-size:.85rem;color:var(--soft)}
+.task{text-align:left;background:var(--card);margin-left:8px;overflow-wrap:anywhere}
+.done .task{background:var(--sun);text-decoration:line-through}
+.x{background:transparent;padding:6px}
+#nudge{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:28rem;margin:auto;background:var(--water);border-radius:20px;padding:14px;display:none;z-index:2;box-shadow:0 6px 24px #0004}
+[hidden]{display:none!important}
+:root[data-skin=berry]{--bg:#ffe3ec;--card:#fff;--ink:#5a1f3d;--soft:#8c5670;--pop:#c22f68;--water:#a8e6de;--sun:#ffe08a;--on:#fff}
+:root[data-skin=matcha]{--bg:#e6f2d9;--card:#fffef6;--ink:#2f4424;--soft:#5f7350;--pop:#47722f;--water:#b4e3e8;--sun:#f8e59a;--on:#fff}
+:root[data-skin=sky]{--bg:#dcefff;--card:#fff;--ink:#1d3557;--soft:#526b8c;--pop:#2b62c4;--water:#a5e4f2;--sun:#ffe59c;--on:#fff}
+:root[data-skin=night]{--bg:#18163a;--card:#27245a;--ink:#f4f1ff;--soft:#b9b4e6;--pop:#ffd166;--water:#2f7f95;--sun:#6b5a1e;--on:#2a2000}
+body{background-image:radial-gradient(var(--card) 3px,transparent 4px);background-size:36px 36px}
+.box{border:3px dashed color-mix(in srgb,var(--pop) 35%,transparent)}
+button:active{transform:scale(.94)}
+#skins{margin-top:12px;flex-wrap:wrap}#skins button{padding:6px 10px}#skins [aria-pressed=true]{background:var(--pop);color:var(--on)}
+#pet{font-size:4rem;text-align:center}#clock{font:600 3.5rem Fredoka,system-ui,sans-serif;text-align:center}
+.mid{justify-content:center;flex-wrap:wrap}
+</style></head><body><main>
+<h1>Hi Misha 🌷</h1>
+<div class="row" id="skins" aria-label="Theme"></div>
+<p id="count"></p>
+<div class="box" id="gift"><h2>Happy birthday! 🎂</h2><p>This little planner is yours. Plan your days, sip your water, and be kind to yourself. From Anand:)</p><button id="open">Thank you:)</button></div>
+
+<div class="row" style="margin-top:16px"><button id="prev" aria-label="Previous day">‹</button><h2 id="day" style="flex:1;text-align:center"></h2><button id="next" aria-label="Next day">›</button></div>
+<ul id="list"></ul>
+<div class="box">
+ <div class="row"><input id="text" placeholder="What’s the plan?" aria-label="Task" style="flex:1"><input id="time" type="time" aria-label="Time"></div>
+ <div class="row" style="margin-top:8px;justify-content:space-between"><label><input id="rep" type="checkbox"> every day</label><button class="go" id="add">Add task</button></div>
+</div>
+
+<div class="box"><h2>📚 Study timer</h2><div id="pet" aria-hidden="true"></div><div id="clock" role="timer"></div><p id="tmsg" style="text-align:center"></p>
+ <div class="row mid"><button class="go" id="start"></button><button id="reset">Reset</button><button id="swap"></button></div>
+ <div class="row mid" style="margin-top:10px"><label>Focus <input id="fmin" type="number" min="1" max="180" style="width:4.5rem"></label><label>Break <input id="bmin" type="number" min="1" max="60" style="width:4.5rem"></label></div></div>
+<div class="box"><h2>💧 Water</h2><p id="wmsg"></p><div id="glasses"></div>
+ <label>Remind me every <input id="every" type="number" min="0" max="240" style="width:5rem"> min</label>
+ <p>0 turns it off. Reminders pop up while the app is running.</p><button id="notif">🔔 Turn on notifications</button></div>
+<p id="status" style="text-align:center;margin-top:16px"></p>
+<div id="nudge" role="alert"><h2>Water break! 🥤</h2><div class="row" style="margin-top:8px"><button class="go" id="drank">I drank a glass</button><button id="later">In 10 min</button></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY='misha-day';
+let items={},seen=false;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');items=s.items||{};seen=!!s.seen}catch(e){}
+const cache=()=>{try{localStorage.setItem(KEY,JSON.stringify({items,seen}))}catch(e){$('status').textContent='Couldn’t save on this device'}};
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let cur=iso(new Date());
+
+function save(id,v){if(v)items[id]=v;else delete items[id];cache();draw()}
+
+const water=()=>items['water-'+iso(new Date())]?.n||0;
+const setWater=n=>save('water-'+iso(new Date()),{kind:'water',n});
+const every=()=>items.settings?.every??60;
+
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function draw(){
+ $('gift').hidden=!iso(new Date()).endsWith('-12-28')||seen===new Date().getFullYear();
+ const d=new Date(cur+'T12:00');
+ $('day').textContent=cur===iso(new Date())?'Today':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ const tasks=Object.entries(items).filter(([,t])=>t.kind==='task'&&(t.repeat?t.date<=cur:t.date===cur)).sort((a,b)=>(a[1].time||'99').localeCompare(b[1].time||'99'));
+ const list=$('list');list.textContent='';let done=0;
+ for(const [id,t] of tasks){
+  const ok=!!t.done?.[cur];done+=ok;
+  const li=el('li','',ok?'done':''),b=el('button',(ok?'✅ ':'⚪ ')+t.text+(t.repeat?' 🔁':''),'task'),x=el('button','✕','x');
+  b.onclick=()=>save(id,{...t,done:{...t.done,[cur]:!ok}});
+  x.setAttribute('aria-label','Delete task');
+  x.onclick=()=>{if(x.textContent==='✕'){x.textContent=t.repeat?'Delete all days?':'Delete?'}else save(id,null)};
+  li.append(el('time',t.time||'any'),b,x);list.append(li);
+ }
+ if(!tasks.length)list.append(el('p','A fresh page. Add your first task below ✨'));
+ $('count').textContent=tasks.length?(done===tasks.length?'All done, Yop Yop Girl! 🌟':done+' of '+tasks.length+' done'):'What shall we do today?';
+ const n=water();$('wmsg').textContent=n>=8?'Fully hydrated! 🐳':n+' of 8 glasses today';
+ const g=$('glasses');g.textContent='';
+ for(let i=0;i<8;i++){const b=el('button','',i<n?'full':'');b.setAttribute('aria-label','Glass '+(i+1));b.onclick=()=>setWater(n===i+1?i:i+1);g.append(b)}
+ if(document.activeElement!==$('every'))$('every').value=every();
+}
+function add(){
+ const text=$('text').value.trim();if(!text){$('text').focus();return}
+ save('t'+Date.now()+Math.random().toString(36).slice(2,6),{kind:'task',text,time:$('time').value,date:cur,repeat:$('rep').checked,done:{}});
+ $('text').value=$('time').value='';$('rep').checked=false;
+}
+$('add').onclick=add;
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)add()};
+const move=n=>{const d=new Date(cur+'T12:00');d.setDate(d.getDate()+n);cur=iso(d);draw()};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('open').onclick=()=>{seen=new Date().getFullYear();cache();draw()};
+const pref=o=>save('settings',{...items.settings,kind:'settings',...o});
+$('every').onchange=e=>{pref({every:Math.max(0,+e.target.value||0)});next=Date.now()+every()*6e4};
+
+const SKINS={'':'🪄 Auto',berry:'🍓 Berry',matcha:'🍵 Matcha',sky:'☁️ Sky',night:'🌙 Night'};
+function skin(){
+ const s=items.settings?.skin||'';document.documentElement.dataset.skin=s;
+ for(const b of $('skins').children)b.setAttribute('aria-pressed',b.dataset.k===s);
+}
+for(const [k,n] of Object.entries(SKINS)){const b=el('button',n);b.dataset.k=k;b.onclick=()=>{pref({skin:k});skin()};$('skins').append(b)}
+
+const mins=m=>m==='focus'?items.settings?.fmin||25:items.settings?.bmin||5;
+const timer=()=>items.timer||{kind:'timer',mode:'focus',left:mins('focus')*60,end:0};
+const studied=()=>items['study-'+iso(new Date())]?.n||0;
+const setTimer=o=>{save('timer',{...timer(),...o});tick()};
+const fresh=mode=>setTimer({mode,end:0,left:mins(mode)*60,len:mins(mode),over:false});
+const snd={focus:new Audio('study_timeover.wav'),break:new Audio('break_timer_over.wav')};
+function sound(focus){const a=snd[focus?'focus':'break'];a.currentTime=0;a.play().catch(()=>chime())}
+let audio;
+function chime(){
+ if(!audio)return;
+ [660,880,990].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.2;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.3)});
+}
+function tick(){
+ let t=timer();
+ if(t.end&&Date.now()>=t.end){
+  const focus=t.mode==='focus';
+  if(focus){const k='study-'+iso(new Date());save(k,{kind:'study',n:studied()+(t.len||mins('focus'))})}
+  sound(focus);navigator.vibrate?.(300);notify(focus?'Focus done! Break time 🍪':'Break over, back to it Yop Yop Girl📖');
+  const mode=focus?'break':'focus';
+  save('timer',{kind:'timer',mode,end:0,left:mins(mode)*60,len:mins(mode),over:true});t=timer();
+ }
+ const s=t.end?Math.ceil((t.end-Date.now())/1000):t.left,focus=t.mode==='focus';
+ $('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ $('pet').textContent=t.over?'🥳':!t.end?'🦭':focus?'🦭📖':'🦭🍪';
+ $('tmsg').textContent=(t.over?(focus?'Break over, ready again? ':'Yay, you did it! Time for a break. '):focus?'Focus time. ':'Snack and stretch. ')+studied()+' min studied today';
+ $('start').textContent=t.end?'Pause':'Start';
+ $('swap').textContent=focus?'Go to break':'Go to focus';
+ for(const [id,m] of [['fmin','focus'],['bmin','break']])if(document.activeElement!==$(id))$(id).value=mins(m);
+}
+$('start').onclick=()=>{
+ try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+ for(const a of Object.values(snd)){a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}
+ const t=timer();
+ setTimer(t.end?{end:0,left:Math.max(1,Math.ceil((t.end-Date.now())/1000))}:{end:Date.now()+t.left*1000,len:t.len||mins(t.mode),over:false});
+};
+$('reset').onclick=()=>fresh(timer().mode);
+$('swap').onclick=()=>fresh(timer().mode==='focus'?'break':'focus');
+for(const [id,key,m] of [['fmin','fmin','focus'],['bmin','bmin','break']])$(id).onchange=e=>{pref({[key]:Math.min(180,Math.max(1,Math.round(+e.target.value)||mins(m)))});const t=timer();if(!t.end&&t.mode===m)fresh(m);else tick()};
+setInterval(tick,500);
+
+let next=Date.now()+every()*6e4,today=iso(new Date());
+setInterval(()=>{
+ const now=iso(new Date());if(now!==today){if(cur===today)cur=now;today=now;draw()}
+ if(every()&&Date.now()>=next&&water()<8){$('nudge').style.display='block';notify('Water break! 🥤');next=Date.now()+every()*6e4;navigator.vibrate?.(200)}
+},15000);
+$('drank').onclick=()=>{setWater(water()+1);$('nudge').style.display='none';next=Date.now()+every()*6e4};
+$('later').onclick=()=>{$('nudge').style.display='none';next=Date.now()+6e5};
+
+function notify(body){
+ if(window.Notification?.permission==='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('Misha’s little day',{body,icon:'icon-192.png',silent:document.visibilityState==='visible'}));
+}
+const label=()=>{const p=window.Notification?.permission;$('notif').textContent=p==='granted'?'🔔 Notifications are on':p==='denied'?'Notifications are blocked in settings':p?'🔔 Turn on notifications':'Add to Home Screen to get notifications'};
+$('notif').onclick=async()=>{if(window.Notification){await Notification.requestPermission();label();notify('Yay, notifications work! 🌷')}};
+label();
+navigator.serviceWorker?.register('sw.js');
+$('status').textContent='Saved on this device';
+draw();skin();tick();
+</script></body></html>
